@@ -1,0 +1,8 @@
+# Jednotné konce riadkov (LF) vo všetkých textových súboroch.
+# Dôležité najmä pre Makefile a CI, ktoré beží na Linuxe.
+* text=auto eol=lf
+
+# Obrázky sú binárne súbory
+*.png binary
+*.jpg binary
+*.ico binary
