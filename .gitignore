@@ -1,0 +1,17 @@
+# Výsledné súbory pripravené na nasadenie (make build)
+dist/
+
+# Závislosti a dočasné súbory nástrojov
+node_modules/
+.pio/
+coverage/
+
+# Tajné údaje (heslá k Wi-Fi, tokeny)
+.env
+.env.*
+!.env.example
+
+# Systémové súbory
+.DS_Store
+Thumbs.db
+desktop.ini
