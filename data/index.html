@@ -3,9 +3,148 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Webové rozhranie inteligentnej domácnosti (ESP8266)">
   <title>Smart Home – IoT Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Smart Home – IoT Dashboard</h1>
+  <!-- Hlavička: názov a stav pripojenia k zariadeniu -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__logo" aria-hidden="true">⌂</span>
+      <div>
+        <h1 class="brand__title">Smart Home</h1>
+        <p class="brand__subtitle">ESP8266 • IoT Dashboard</p>
+      </div>
+    </div>
+
+    <div class="connection">
+      <span id="connection-status" class="status status--online" role="status" aria-live="polite">
+        Online
+      </span>
+      <button id="connection-toggle" class="btn btn--ghost" type="button">
+        Simulovať výpadok
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 1) Merané (simulované) veličiny -->
+    <section class="panel" aria-labelledby="sensors-title">
+      <h2 id="sensors-title" class="panel__title">Senzory</h2>
+
+      <div class="sensor-grid">
+        <article class="sensor" data-sensor="temperature">
+          <h3 class="sensor__name">Teplota</h3>
+          <p class="sensor__value"><span id="value-temperature">--</span> <span class="sensor__unit">°C</span></p>
+          <p class="sensor__hint" id="hint-temperature">Čakám na údaje…</p>
+        </article>
+
+        <article class="sensor" data-sensor="humidity">
+          <h3 class="sensor__name">Vlhkosť</h3>
+          <p class="sensor__value"><span id="value-humidity">--</span> <span class="sensor__unit">%</span></p>
+          <p class="sensor__hint" id="hint-humidity">Čakám na údaje…</p>
+        </article>
+
+        <article class="sensor" data-sensor="co2">
+          <h3 class="sensor__name">CO₂</h3>
+          <p class="sensor__value"><span id="value-co2">--</span> <span class="sensor__unit">ppm</span></p>
+          <p class="sensor__hint" id="hint-co2">Čakám na údaje…</p>
+        </article>
+
+        <article class="sensor" data-sensor="power">
+          <h3 class="sensor__name">Spotreba</h3>
+          <p class="sensor__value"><span id="value-power">--</span> <span class="sensor__unit">W</span></p>
+          <p class="sensor__hint" id="hint-power">Čakám na údaje…</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2) Zariadenia, ktoré sa dajú zapnúť a vypnúť -->
+    <section class="panel" aria-labelledby="devices-title">
+      <h2 id="devices-title" class="panel__title">Zariadenia</h2>
+
+      <ul class="device-list">
+        <li class="device">
+          <div>
+            <p class="device__name">Osvetlenie obývačky</p>
+            <p class="device__state" id="state-light">Vypnuté</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-light" data-device="light">
+            <span class="switch__slider" aria-hidden="true"></span>
+            <span class="visually-hidden">Zapnúť alebo vypnúť osvetlenie</span>
+          </label>
+        </li>
+
+        <li class="device">
+          <div>
+            <p class="device__name">Kúrenie</p>
+            <p class="device__state" id="state-heating">Vypnuté</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-heating" data-device="heating">
+            <span class="switch__slider" aria-hidden="true"></span>
+            <span class="visually-hidden">Zapnúť alebo vypnúť kúrenie</span>
+          </label>
+        </li>
+
+        <li class="device">
+          <div>
+            <p class="device__name">Ventilácia</p>
+            <p class="device__state" id="state-ventilation">Vypnuté</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-ventilation" data-device="ventilation">
+            <span class="switch__slider" aria-hidden="true"></span>
+            <span class="visually-hidden">Zapnúť alebo vypnúť ventiláciu</span>
+          </label>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3) Nastavenie číselných hodnôt -->
+    <section class="panel" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="panel__title">Nastavenia</h2>
+
+      <form id="settings-form" class="settings" novalidate>
+        <div class="field">
+          <label for="target-temperature" class="field__label">
+            Cieľová teplota: <strong><output id="target-temperature-output" for="target-temperature">21.0</output> °C</strong>
+          </label>
+          <input type="range" id="target-temperature" min="16" max="28" step="0.5" value="21">
+          <div class="field__row">
+            <input type="number" id="target-temperature-input" class="field__number"
+                   min="16" max="28" step="0.5" value="21" inputmode="decimal"
+                   aria-describedby="target-temperature-error">
+            <button type="submit" class="btn">Nastaviť</button>
+          </div>
+          <p id="target-temperature-error" class="field__error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="brightness" class="field__label">
+            Jas osvetlenia: <strong><output id="brightness-output" for="brightness">70</output> %</strong>
+          </label>
+          <input type="range" id="brightness" min="0" max="100" step="5" value="70">
+        </div>
+      </form>
+    </section>
+
+    <!-- 4) Aktuálny stav zariadenia vo formáte JSON -->
+    <section class="panel panel--wide" aria-labelledby="json-title">
+      <h2 id="json-title" class="panel__title">Stav zariadenia (JSON)</h2>
+      <pre id="state-json" class="json-view">{}</pre>
+      <p class="panel__note">Posledná aktualizácia: <time id="last-update">--</time></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>IoT Dashboard • Peter Pavlík • 2026</p>
+  </footer>
+
+  <!-- Logika zariadenia (stav, simulácia, validácia) a ovládanie rozhrania -->
+  <script src="js/device.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
