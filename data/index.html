@@ -114,8 +114,11 @@
           </label>
           <input type="range" id="target-temperature" min="16" max="28" step="0.5" value="21">
           <div class="field__row">
-            <input type="number" id="target-temperature-input" class="field__number"
-                   min="16" max="28" step="0.5" value="21" inputmode="decimal"
+            <!-- Textové pole (nie type="number"), aby kontrolu vstupu robil náš JavaScript
+                 a aby fungovala aj desatinná čiarka, napr. 21,5 -->
+            <input type="text" id="target-temperature-input" class="field__number"
+                   value="21" inputmode="decimal" autocomplete="off"
+                   aria-label="Cieľová teplota v °C (16 – 28)"
                    aria-describedby="target-temperature-error">
             <button type="submit" class="btn">Nastaviť</button>
           </div>
