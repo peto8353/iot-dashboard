@@ -199,6 +199,9 @@ input:focus-visible {
 }
 
 .panel {
+  /* min-width: 0 – bez neho by dlhý obsah (napr. JSON v <pre>)
+     roztiahol stĺpec mriežky a na mobile by stránka pretiekla do strany */
+  min-width: 0;
   padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -362,11 +365,13 @@ input:focus-visible {
 /* ---------- 8. Formulár s nastaveniami ---------- */
 .settings {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 
@@ -380,7 +385,10 @@ input:focus-visible {
 }
 
 .field__number {
+  /* width: 0 + flex: 1 – pole vyplní zvyšok riadku, ale nikdy ho nerozšíri
+     (inak by predvolená šírka textového poľa pretiekla na úzkom displeji) */
   flex: 1;
+  width: 0;
   min-width: 0;
   padding: 0.5rem 0.75rem;
   font: inherit;
@@ -410,6 +418,7 @@ input[type="range"] {
 /* ---------- 9. Zobrazenie JSON ---------- */
 .json-view {
   margin: 0;
+  max-width: 100%;
   padding: 1rem;
   max-height: 320px;
   overflow: auto;
