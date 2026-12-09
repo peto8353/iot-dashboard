@@ -1,0 +1,494 @@
+/* ==========================================================================
+   Smart Home – IoT Dashboard
+   Vizuálny štýl rozhrania. Rozloženie: mobile-first, na väčších obrazovkách
+   sa panely usporiadajú do mriežky (pozri media queries na konci súboru).
+   ========================================================================== */
+
+/* ---------- 1. Premenné (farby, rozmery) ---------- */
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
+
+  --primary: #2563eb;
+  --primary-soft: #dbeafe;
+  --ok: #16a34a;
+  --ok-soft: #dcfce7;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --alert: #dc2626;
+  --alert-soft: #fee2e2;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --gap: 1rem;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Tmavý režim podľa nastavenia operačného systému */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-alt: #172033;
+    --border: #334155;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --primary: #60a5fa;
+    --primary-soft: #1e3a5f;
+    --ok-soft: #14361f;
+    --warn-soft: #3d2c0b;
+    --alert-soft: #3f1717;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ---------- 2. Základ ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+/* Text čitateľný iba pre čítačky obrazovky */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 3. Hlavička ---------- */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand__logo {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  color: #fff;
+  background: var(--primary);
+  border-radius: 10px;
+}
+
+.brand__title {
+  font-size: 1.25rem;
+}
+
+.brand__subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Indikátor stavu pripojenia */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status--online {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.status--offline {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+/* ---------- 4. Tlačidlá ---------- */
+.btn {
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: filter 0.15s, background 0.15s;
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 2px;
+}
+
+.btn--ghost {
+  color: var(--text);
+  background: transparent;
+  border-color: var(--border);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-alt);
+}
+
+/* ---------- 5. Rozloženie a panely ---------- */
+.layout {
+  flex: 1;
+  display: grid;
+  gap: var(--gap);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--gap);
+}
+
+.panel {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel__title {
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+}
+
+.panel__note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ---------- 6. Karty senzorov ---------- */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.sensor {
+  padding: 1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.3s;
+}
+
+.sensor__name {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sensor__value {
+  margin: 0.25rem 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sensor__unit {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sensor__hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Farebné označenie podľa vyhodnotenia hodnoty (nastavuje JavaScript) */
+.sensor--ok    { border-left-color: var(--ok); }
+.sensor--warn  { border-left-color: var(--warn); }
+.sensor--alert { border-left-color: var(--alert); }
+
+.sensor--warn  .sensor__hint { color: var(--warn); }
+.sensor--alert .sensor__hint { color: var(--alert); }
+
+/* ---------- 7. Zariadenia a prepínače ---------- */
+.device-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 0.85rem 1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.device__name {
+  font-weight: 600;
+}
+
+.device__state {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Zapnuté zariadenie (trieda sa pridáva z JavaScriptu) */
+.device--on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.device--on .device__state {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Prepínač (checkbox upravený do podoby vypínača) */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 1.85rem;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.switch__slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 999px;
+  transition: background 0.2s;
+  pointer-events: none;
+}
+
+.switch__slider::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.85rem - 6px);
+  height: calc(1.85rem - 6px);
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .switch__slider {
+  background: var(--primary);
+}
+
+.switch input:checked + .switch__slider::before {
+  transform: translateX(1.4rem);
+}
+
+.switch input:focus-visible + .switch__slider {
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 2px;
+}
+
+/* ---------- 8. Formulár s nastaveniami ---------- */
+.settings {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field__label {
+  font-size: 0.95rem;
+}
+
+.field__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.field__number {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.field__number[aria-invalid="true"] {
+  border-color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.field__error {
+  min-height: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--alert);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* ---------- 9. Zobrazenie JSON ---------- */
+.json-view {
+  margin: 0;
+  padding: 1rem;
+  max-height: 320px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 10. Režim offline ---------- */
+/* Keď je zariadenie nedostupné, ovládacie prvky sa zablokujú */
+body.is-offline .panel:not(.panel--wide) {
+  opacity: 0.55;
+}
+
+body.is-offline .sensor__value {
+  color: var(--text-muted);
+}
+
+/* ---------- 11. Päta ---------- */
+.footer {
+  padding: 1rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ---------- 12. Responzivita ---------- */
+/* Veľmi úzke displeje: senzory pod sebou */
+@media (max-width: 380px) {
+  .sensor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .connection {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Tablet: dva stĺpce panelov */
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .panel:first-child,
+  .panel--wide {
+    grid-column: 1 / -1;
+  }
+
+  .sensor-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .topbar {
+    padding: 1rem 2rem;
+  }
+}
+
+/* Desktop: širšie odsadenie a väčšie hodnoty senzorov */
+@media (min-width: 1100px) {
+  .layout {
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  .sensor__value {
+    font-size: 2.1rem;
+  }
+}
+
+/* Používatelia, ktorí si neželajú animácie */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
