@@ -1,0 +1,59 @@
+# ============================================================================
+#  CI – kontinuálna integrácia pre IoT Dashboard
+#
+#  Pri každom push a pull request GitHub automaticky:
+#    1. stiahne zdrojový kód,
+#    2. pripraví Node.js,
+#    3. spustí make check, make test a make build.
+#  Ak ktorýkoľvek krok zlyhá (návratový kód ≠ 0), celý beh skončí neúspešne
+#  a na GitHube sa zobrazí červený krížik.
+# ============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]       # push do ľubovoľnej vetvy
+  pull_request:
+    branches: [main]       # pull request do hlavnej vetvy
+  workflow_dispatch:       # možnosť spustiť ručne na záložke Actions
+
+# Workflow potrebuje iba čítať obsah repozitára
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Získanie zdrojového kódu
+        uses: actions/checkout@v6
+
+      - name: Príprava Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Verzie nástrojov
+        run: |
+          node --version
+          make --version | head -n 1
+
+      - name: Kontrola zdrojového kódu (make check)
+        run: make check
+
+      - name: Automatizované testy (make test)
+        run: make test
+
+      - name: Zostavenie projektu (make build)
+        run: make build
+
+      - name: Uloženie výsledku dist/ ako artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
